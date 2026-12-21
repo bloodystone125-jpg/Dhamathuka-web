@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhamma Download & Video Mixer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Padauk for crisp Myanmar text & Inter for UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Padauk', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.8);
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8">
+
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/30">
+                    <i data-lucide="music" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-amber-400 tracking-wide">ဓမ္မဒေါင်းလုဒ်နှင့် ဗီဒီယိုပေါင်းစပ်စက်</h1>
+                    <p class="text-xs sm:text-sm text-slate-300">Dhamma MP3 Library & Local Video Loop Mixer</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex bg-slate-900/60 p-1.5 rounded-xl w-full sm:w-auto">
+                <button onclick="switchTab('library')" id="tab-library" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-md">
+                    <i data-lucide="headphones" class="w-4 h-4"></i>
+                    Dhamma Library
+                </button>
+                <button onclick="switchTab('mixer')" id="tab-mixer" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+                    <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                    Remix (Video Mixer)
+                </button>
+                <button onclick="switchTab('downloads')" id="tab-downloads" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+                    <i data-lucide="folder-down" class="w-4 h-4"></i>
+                    ဒေါင်းလုဒ်များ
+                    <span id="downloads-count-badge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-slate-950 font-bold">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Message Box (Alert Replacement) -->
+        <div id="status-message" class="hidden glass-card border-l-4 border-amber-500 rounded-xl p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+                <i data-lucide="info" class="w-5 h-5 text-amber-400"></i>
+                <span id="status-text" class="text-sm text-slate-200"></span>
+            </div>
+            <button onclick="hideMessage()" class="text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- TAB 1: DHAMMA LIBRARY -->
+        <section id="view-library" class="space-y-6">
+            <!-- Dhamma Library Slide Banner -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-amber-500/20 via-slate-900/60 to-indigo-900/40 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+                <div class="space-y-1.5 text-center sm:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-medium border border-amber-500/30 mb-1">
+                        <i data-lucide="library" class="w-3.5 h-3.5"></i>
+                        တရားတော်များ စုစည်းမှု
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-400 tracking-wide">Dhamma Library</h2>
+                    <p class="text-xs sm:text-sm text-slate-300">DhammaDownload.com မှ တရားတော် MP3 ဖိုင်များကို နာမည်အစဉ်လိုက် ကြည့်ရှုနားဆင်၊ ဒေါင်းလုဒ်ဆွဲ၍ Remix သို့ ပို့နိုင်ပါသည်။</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+                    <button onclick="fetchFromDhammaDownload()" id="btn-fetch-dd" class="bg-slate-800 hover:bg-slate-700 text-amber-400 px-4 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 border border-amber-500/40">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>ပြန်လည်ရယူမည်</span>
+                    </button>
+                    <label class="cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950 px-5 py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>MP3 အသစ်ထည့်ရန်</span>
+                        <input type="file" id="add-mp3-input" accept="audio/mp3,audio/*" class="hidden" onchange="handleAddLocalMp3(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" onkeyup="filterDhamma()" placeholder="တရားတော်နာမည် သို့မဟုတ် ဆရာတော်နာမည်ဖြင့် ရှာရန် (ဥပမာ - မ)..." 
+                           class="w-full bg-slate-900/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500 transition-colors">
+                </div>
+            </div>
+
+            <!-- Search Result Info -->
+            <div id="search-info" class="hidden text-xs text-amber-300 px-2"></div>
+
+            <!-- Loading Indicator -->
+            <div id="library-loading" class="hidden glass-card rounded-2xl p-8 text-center space-y-3">
+                <i data-lucide="loader-2" class="w-8 h-8 text-amber-400 animate-spin mx-auto"></i>
+                <p class="text-sm text-slate-300">DhammaDownload.com မှ တရားတော် MP3 ဖိုင်များကို ဆွဲယူနေပါသည်...</p>
+            </div>
+
+            <!-- Dhamma List Grid -->
+            <div id="dhamma-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Fixed Bottom Mini Player -->
+            <div id="audio-player-bar" class="glass-card rounded-2xl p-4 hidden sticky bottom-4 shadow-2xl border-amber-500/30">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 w-full sm:w-1/3">
+                        <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                            <i data-lucide="disc-3" class="w-6 h-6 animate-spin" style="animation-duration: 6s;"></i>
+                        </div>
+                        <div class="truncate">
+                            <h4 id="player-title" class="text-sm font-bold text-white truncate">တရားတော်နာမည်</h4>
+                            <p id="player-artist" class="text-xs text-slate-400 truncate">ဆရာတော်</p>
+                        </div>
+                    </div>
+                    <div class="w-full sm:w-2/3 flex items-center gap-3">
+                        <audio id="main-audio-player" controls class="w-full h-10 rounded-lg"></audio>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: VIDEO & AUDIO MIXER (REMIX) -->
+        <section id="view-mixer" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Controls -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+                        <h2 class="text-lg font-bold text-amber-400 flex items-center gap-2 border-b border-slate-700/80 pb-3">
+                            <i data-lucide="sliders" class="w-5 h-5"></i>
+                            Remix (Video & Audio Mixer)
+                        </h2>
+
+                        <!-- Step 1: Select Audio -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-slate-300">၁။ တရားတော် MP3 ဖိုင်</label>
+                            <div class="bg-slate-900/60 border border-slate-700 rounded-xl p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="mixer-audio-name" class="text-sm text-amber-300 font-medium truncate">ဖိုင်မရွေးရသေးပါ</span>
+                                    <span id="mixer-audio-duration" class="text-xs text-slate-400 shrink-0">00:00</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <label class="cursor-pointer flex-1 bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-medium text-center transition-colors border border-slate-600">
+                                        စက်ထဲမှ MP3 ရွေးရန်
+                                        <input type="file" id="mixer-audio-input" accept="audio/*" class="hidden" onchange="handleMixerAudioUpload(event)">
+                                    </label>
+                                    <button onclick="switchTab('library')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-2 rounded-lg text-xs font-medium transition-colors border border-slate-600">
+                                        စာရင်းမှ ရွေးရန်
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Select Video -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-slate-300">၂။ နောက်ခံ Video ဖိုင် (Loop လုပ်မည့်ဖိုင်)</label>
+                            <div class="bg-slate-900/60 border border-slate-700 rounded-xl p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="mixer-video-name" class="text-sm text-sky-300 font-medium truncate">ဖိုင်မရွေးရသေးပါ</span>
+                                    <span id="mixer-video-duration" class="text-xs text-slate-400 shrink-0">00:00</span>
+                                </div>
+                                <label class="cursor-pointer block w-full bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-medium text-center transition-colors border border-slate-600">
+                                    <i data-lucide="video" class="w-4 h-4 inline mr-1"></i>
+                                    Local Video Upload လုပ်ရန် (MP4/WebM)
+                                    <input type="file" id="mixer-video-input" accept="video/*" class="hidden" onchange="handleMixerVideoUpload(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Output Filename -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-slate-300">၃။ ထွက်လာမည့် ဖိုင်နာမည် (တရားတော်နာမည်အတိုင်း)</label>
+                            <input type="text" id="output-filename" oninput="syncTitleFromFilename()" placeholder="ဥပမာ - မေတ္တာသုတ်တရားတော်" 
+                                   class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                            <p class="text-[11px] text-slate-400">* မူရင်း MP3 ဖိုင်နာမည်အတိုင်း အလိုအလျောက် ဖြည့်ပေးထားပါသည်။</p>
+                        </div>
+
+                        <!-- Step 4: Video Overlay Customization -->
+                        <div class="border-t border-slate-700/80 pt-4 space-y-4">
+                            <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                                <i data-lucide="palette" class="w-4 h-4"></i>
+                                ၄။ Video ပေါ်က စာသားနှင့် Logo ပြင်ဆင်ရန်
+                            </h3>
+
+                            <!-- Title Edit -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-medium text-slate-300">Video Title (တရားတော်နာမည်)</label>
+                                    <label class="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                                        <input type="checkbox" id="show-title" checked onchange="drawVideoFrame()" class="accent-amber-500">
+                                        ပြသမည်
+                                    </label>
+                                </div>
+                                <input type="text" id="video-title-text" oninput="drawVideoFrame()" placeholder="တရားတော်နာမည် ရိုက်ထည့်ပါ..."
+                                       class="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Title အရွယ်အစား (<span id="title-size-val">34</span>px)</label>
+                                        <input type="range" id="title-size" min="18" max="64" value="34" oninput="updateOverlayUI()" class="w-full accent-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Title အရောင်</label>
+                                        <input type="color" id="title-color" value="#fbbf24" oninput="drawVideoFrame()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded cursor-pointer">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">X နေရာ ဘယ်-ညာ (<span id="title-x-val">50</span>%)</label>
+                                        <input type="range" id="title-x" min="5" max="95" value="50" oninput="updateOverlayUI()" class="w-full accent-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Y နေရာ အပေါ်-အောက် (<span id="title-y-val">8</span>%)</label>
+                                        <input type="range" id="title-y" min="5" max="90" value="8" oninput="updateOverlayUI()" class="w-full accent-amber-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Extra Titles Section -->
+                            <div class="space-y-2 pt-2 border-t border-slate-800">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-medium text-amber-300">Extra Titles (Title အပိုများ)</label>
+                                    <button type="button" onclick="addExtraTitle()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors flex items-center gap-1">
+                                        + Title အသစ်ထည့်ရန်
+                                    </button>
+                                </div>
+                                <div id="extra-titles-container" class="space-y-2.5">
+                                    <!-- Extra titles rendered by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Scroll Subtitle Edit -->
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-medium text-slate-300">Scroll Subtitle (အောက်ခြေစာတန်းပြေး)</label>
+                                    <label class="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                                        <input type="checkbox" id="show-subtitle" checked onchange="drawVideoFrame()" class="accent-amber-500">
+                                        ပြသမည်
+                                    </label>
+                                </div>
+                                <textarea id="video-subtitle-text" rows="2" oninput="drawVideoFrame()" placeholder="နာကြားသူအပေါင်း ကိုယ်စိတ်နှစ်ဖြာ ကျန်းမာချမ်းသာကြပါစေ..."
+                                          class="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">ဓမ္မသုခ (Dhammathuka) မှ တရားတော်များကို နာကြားကြသူအပေါင်း ကိုယ်စိတ်နှစ်ဖြာ ကျန်းမာချမ်းသာကြပါစေ။</textarea>
+                                
+                                <!-- Scroll Speed in % -->
+                                <div>
+                                    <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+                                        <span>Scroll Speed (စာတန်းပြေးနှုန်း)</span>
+                                        <span id="scroll-speed-val" class="text-amber-400 font-bold">50%</span>
+                                    </div>
+                                    <input type="range" id="scroll-speed" min="0" max="100" value="50" oninput="updateOverlayUI()" class="w-full accent-amber-500">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Subtitle အရွယ်အစား (<span id="subtitle-size-val">26</span>px)</label>
+                                        <input type="range" id="subtitle-size" min="16" max="50" value="26" oninput="updateOverlayUI()" class="w-full accent-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Subtitle အရောင်</label>
+                                        <input type="color" id="subtitle-color" value="#ffffff" oninput="drawVideoFrame()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded cursor-pointer">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Font Selection -->
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                                <label class="text-xs font-medium text-slate-300">Font ရွေးချယ်ရန် (Myanmar Font)</label>
+                                <select id="overlay-font" onchange="drawVideoFrame()" class="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                                    <option value="'Padauk', sans-serif">Padauk (မြန်မာဖောင့် - ကြည်လင်)</option>
+                                    <option value="'Noto Sans Myanmar', sans-serif">Noto Sans Myanmar (သပ်ရပ်)</option>
+                                    <option value="'Inter', sans-serif">Inter (English / Standard)</option>
+                                </select>
+                            </div>
+
+                            <!-- Custom Logo Controls -->
+                            <div class="space-y-2 pt-2 border-t border-slate-800">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-medium text-slate-300">Logo ပုံ (ကိုယ်တိုင် Upload တင်ရန်)</label>
+                                    <label class="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                                        <input type="checkbox" id="show-logo" checked onchange="drawVideoFrame()" class="accent-amber-500">
+                                        ပြသမည်
+                                    </label>
+                                </div>
+                                <div class="flex gap-2">
+                                    <label class="cursor-pointer flex-1 bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-2 rounded-lg text-xs font-medium text-center border border-slate-600 transition-colors">
+                                        <i data-lucide="image" class="w-3.5 h-3.5 inline mr-1"></i>
+                                        Logo ပုံ Upload တင်ရန်
+                                        <input type="file" id="logo-upload-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                                    </label>
+                                    <button onclick="clearLogo()" class="bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white px-3 py-2 rounded-lg text-xs border border-slate-600 transition-colors" title="Logo ပုံ ဖယ်ရှားရန်">
+                                        ဖယ်ရှား
+                                    </button>
+                                </div>
+                                <p id="logo-status-text" class="text-[11px] text-slate-400">* ကိုယ်တိုင် Upload တင်ထားသော Logo ပုံကို ကြည်လင်စွာ ထည့်သွင်းပေးပါမည်။</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Logo နေရာ</label>
+                                        <select id="logo-position" onchange="drawVideoFrame()" class="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                                            <option value="top-left">ဘယ်ဘက်အပေါ် (Top-Left)</option>
+                                            <option value="top-right" selected>ညာဘက်အပေါ် (Top-Right)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] text-slate-400">Logo အရွယ် (<span id="logo-size-val">90</span>px)</label>
+                                        <input type="range" id="logo-size" min="40" max="200" value="90" oninput="updateOverlayUI()" class="w-full accent-amber-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200 leading-relaxed">
+                            <strong>အလုပ်လုပ်ပုံ:</strong> "စတင်ပေါင်းစပ်မည်" ကို နှိပ်ပါက Browser ထဲတွင် Video အား MP3 အရှည်အတိုင်း Loop လုပ်၍ အချိန်နှင့်တပြေးညီ ပြန်လည်ဖမ်းယူ (Record) ပေးပါမည်။ ပြီးဆုံးပါက Download ခလုတ် ပေါ်လာပါမည်။
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <button id="btn-start-mix" onclick="startMixing()" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                စတင်ပေါင်းစပ်မည်
+                            </button>
+                            <button id="btn-stop-mix" onclick="stopMixing()" class="hidden flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="square" class="w-4 h-4"></i>
+                                ရပ်တန့်ပြီး သိမ်းမည်
+                            </button>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div id="mix-progress-container" class="hidden space-y-2 pt-2">
+                            <div class="flex justify-between text-xs text-slate-300">
+                                <span id="mix-status-text">လုပ်ဆောင်နေသည်...</span>
+                                <span id="mix-percent-text">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-700">
+                                <div id="mix-progress-bar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Download Result -->
+                        <div id="download-result-container" class="hidden pt-2">
+                            <a id="download-mixed-link" href="#" download="dhamma_video.webm" 
+                               class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                                Video အား Download ဆွဲရန်
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Preview Canvas & Hidden Media Elements -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="glass-card rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center min-h-[340px]">
+                        <div class="w-full flex items-center justify-between mb-3">
+                            <span class="text-sm font-medium text-slate-300 flex items-center gap-2">
+                                <i data-lucide="monitor-play" class="w-4 h-4 text-amber-400"></i>
+                                Live Preview (Looping)
+                            </span>
+                            <span id="preview-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">အသင့်အနေအထား</span>
+                        </div>
+
+                        <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-700 shadow-inner flex items-center justify-center">
+                            <canvas id="mix-canvas" class="w-full h-full object-contain"></canvas>
+                            <div id="canvas-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-500 pointer-events-none p-4 text-center">
+                                <i data-lucide="film" class="w-12 h-12 mb-2 opacity-40"></i>
+                                <p class="text-sm">Local Video Upload လုပ်ပြီးပါက ဤနေရာတွင် Preview ပြသပါမည်။</p>
+                            </div>
+                        </div>
+
+                        <!-- Hidden Source Media Elements -->
+                        <video id="source-video" class="hidden" playsinline muted crossorigin="anonymous"></video>
+                        <audio id="source-audio" class="hidden" crossorigin="anonymous"></audio>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 3: DOWNLOADED FILES -->
+        <section id="view-downloads" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-amber-400 flex items-center gap-2">
+                        <i data-lucide="folder-down" class="w-5 h-5"></i>
+                        ဒေါင်းလုဒ်ဆွဲပြီးသား ဖိုင်များ (Downloads)
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-1">ယခု Session အတွင်း Download ဆွဲထားသော MP3 နှင့် Mix လုပ်ပြီးသား Video ဖိုင်များကို ဤနေရာတွင် ပြန်လည်ကြည့်ရှုနိုင်ပါသည်။</p>
+                </div>
+                <button onclick="clearDownloadHistory()" class="bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white px-4 py-2 rounded-xl text-xs font-medium transition-all border border-slate-700 flex items-center gap-2 shrink-0">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    မှတ်တမ်းအားလုံးဖျက်ရန်
+                </button>
+            </div>
+
+            <!-- Downloaded Files List -->
+            <div id="downloads-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="downloads-empty" class="glass-card rounded-2xl p-12 text-center space-y-3">
+                <div class="w-16 h-16 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto text-slate-500">
+                    <i data-lucide="inbox" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-300">ဒေါင်းလုဒ်ဆွဲထားသော ဖိုင် မရှိသေးပါ</h3>
+                <p class="text-xs text-slate-400">တရားတော် MP3 များကို ဒေါင်းလုဒ်ဆွဲပါက သို့မဟုတ် Video Mixer ဖြင့် ပေါင်းစပ်ပြီးပါက ဤနေရာတွင် အလိုအလျောက် ပေါ်လာပါမည်။</p>
+            </div>
+        </section>
+
+        <!-- Video Preview Modal for Downloaded Videos -->
+        <div id="video-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="glass-card rounded-2xl max-w-3xl w-full p-4 sm:p-6 space-y-4 border-amber-500/30 shadow-2xl">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 id="modal-video-title" class="text-base font-bold text-amber-400 truncate">Video Preview</h3>
+                    <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <video id="modal-video-player" controls class="w-full rounded-xl bg-black max-h-[65vh]"></video>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // App State Variables
+        let dhammaList = [];
+        let downloadedFiles = [];
+        let selectedAudioUrl = null;
+        let selectedVideoUrl = null;
+
+        // Logo State (User upload only)
+        let logoImage = new Image();
+        let isCustomLogo = false;
+
+        // Extra Titles State
+        let extraTitles = [];
+
+        // Mixing & Canvas State
+        let isMixing = false;
+        let animationFrameId = null;
+        let scrollX = 40;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let audioContext = null;
+        let audioSourceNode = null;
+        let audioDestination = null;
+
+        // DOM Elements
+        const sourceVideo = document.getElementById('source-video');
+        const sourceAudio = document.getElementById('source-audio');
+        const mixCanvas = document.getElementById('mix-canvas');
+        const ctx = mixCanvas.getContext('2d');
+        const canvasPlaceholder = document.getElementById('canvas-placeholder');
+
+        // Initial Canvas Setup
+        mixCanvas.width = 1280;
+        mixCanvas.height = 720;
+
+        // --- UI & Helper Functions ---
+
+        function showMessage(text) {
+            const box = document.getElementById('status-message');
+            document.getElementById('status-text').innerText = text;
+            box.classList.remove('hidden');
+            setTimeout(() => { box.classList.add('hidden'); }, 6000);
+        }
+
+        function hideMessage() {
+            document.getElementById('status-message').classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            const libView = document.getElementById('view-library');
+            const mixView = document.getElementById('view-mixer');
+            const dlView = document.getElementById('view-downloads');
+            const libBtn = document.getElementById('tab-library');
+            const mixBtn = document.getElementById('tab-mixer');
+            const dlBtn = document.getElementById('tab-downloads');
+
+            const activeClass = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-md";
+            const inactiveClass = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white";
+
+            libView.classList.add('hidden');
+            mixView.classList.add('hidden');
+            dlView.classList.add('hidden');
+            libBtn.className = inactiveClass;
+            mixBtn.className = inactiveClass;
+            dlBtn.className = inactiveClass;
+
+            if (tab === 'library') {
+                libView.classList.remove('hidden');
+                libBtn.className = activeClass;
+            } else if (tab === 'mixer') {
+                mixView.classList.remove('hidden');
+                mixBtn.className = activeClass;
+                drawVideoFrame();
+            } else if (tab === 'downloads') {
+                dlView.classList.remove('hidden');
+                dlBtn.className = activeClass;
+                renderDownloadsList();
+            }
+        }
+
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return "00:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function removeExtension(filename) {
+            return filename.replace(/\.[^/.]+$/, "");
+        }
+
+        // --- TAB 3: Downloads Functions ---
+
+        function addDownloadedFile(name, type, url, filename) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('my-MM', { hour: '2-digit', minute: '2-digit' });
+            const item = {
+                id: Date.now(),
+                name: name,
+                type: type,
+                url: url,
+                filename: filename,
+                time: timeStr
+            };
+            downloadedFiles.unshift(item);
+            updateDownloadsBadge();
+            renderDownloadsList();
+        }
+
+        function updateDownloadsBadge() {
+            const badge = document.getElementById('downloads-count-badge');
+            if (downloadedFiles.length > 0) {
+                badge.innerText = downloadedFiles.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderDownloadsList() {
+            const container = document.getElementById('downloads-list');
+            const emptyState = document.getElementById('downloads-empty');
+            container.innerHTML = '';
+
+            if (downloadedFiles.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            downloadedFiles.forEach(item => {
+                const isVideo = item.type === 'video';
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/40 transition-all";
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-md ${isVideo ? 'bg-sky-500/20 text-sky-300 border-sky-500/20' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/20'} border flex items-center gap-1">
+                                <i data-lucide="${isVideo ? 'video' : 'music'}" class="w-3 h-3"></i>
+                                ${isVideo ? 'Mixed Video' : 'MP3 Audio'}
+                            </span>
+                            <span class="text-xs text-slate-400">${item.time}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white leading-snug break-all">${item.filename}</h3>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/50">
+                        <button onclick="previewDownloadedFile(${item.id})" class="bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i> ဖွင့်ရန်
+                        </button>
+                        <a href="${item.url}" download="${item.filename}" class="bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> သိမ်းရန်
+                        </a>
+                        <button onclick="removeDownloadedFile(${item.id})" class="bg-slate-800 hover:bg-rose-500 hover:text-white text-rose-400 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ဖျက်
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function previewDownloadedFile(id) {
+            const item = downloadedFiles.find(d => d.id === id);
+            if (!item) return;
+
+            if (item.type === 'video') {
+                const modal = document.getElementById('video-modal');
+                const videoPlayer = document.getElementById('modal-video-player');
+                document.getElementById('modal-video-title').innerText = item.filename;
+                videoPlayer.src = item.url;
+                modal.classList.remove('hidden');
+                videoPlayer.play();
+            } else {
+                const bar = document.getElementById('audio-player-bar');
+                const player = document.getElementById('main-audio-player');
+                document.getElementById('player-title').innerText = item.name;
+                document.getElementById('player-artist').innerText = "ဒေါင်းလုဒ်ဆွဲပြီးသား MP3";
+                player.src = item.url;
+                player.play();
+                switchTab('library');
+                bar.classList.remove('hidden');
+            }
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('video-modal');
+            const videoPlayer = document.getElementById('modal-video-player');
+            videoPlayer.pause();
+            videoPlayer.src = '';
+            modal.classList.add('hidden');
+        }
+
+        function removeDownloadedFile(id) {
+            downloadedFiles = downloadedFiles.filter(item => item.id !== id);
+            updateDownloadsBadge();
+            renderDownloadsList();
+        }
+
+        function clearDownloadHistory() {
+            if (downloadedFiles.length === 0) return;
+            downloadedFiles = [];
+            updateDownloadsBadge();
+            renderDownloadsList();
+            showMessage("ဒေါင်းလုဒ်မှတ်တမ်းအားလုံးကို ဖျက်ပြီးပါပြီ။");
+        }
+
+        // --- TAB 1: Library Functions ---
+
+        function renderDhammaList(items) {
+            const container = document.getElementById('dhamma-list');
+            container.innerHTML = '';
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">
+                        ပြသရန် တရားတော် MP3 ဖိုင် မရှိသေးပါ။
+                    </div>
+                `;
+                return;
+            }
+
+            // Always sort alphabetically by title
+            const sortedItems = [...items].sort((a, b) => a.title.localeCompare(b.title, 'my'));
+
+            sortedItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-amber-500/40 transition-all";
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${item.isRemote ? 'bg-sky-500/20 text-sky-300 border-sky-500/20' : 'bg-amber-500/20 text-amber-300 border-amber-500/20'} border">
+                                ${item.isRemote ? 'DhammaDownload' : 'Local MP3'}
+                            </span>
+                            <span class="text-xs text-slate-400 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3 h-3"></i> ${item.duration}
+                            </span>
+                        </div>
+                        <h3 class="text-base font-bold text-white leading-snug pt-1">${item.title}</h3>
+                        <p class="text-xs text-slate-300">${item.sayadaw}</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/50">
+                        <button onclick="playDhamma(${item.id})" class="bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i> နားဆင်
+                        </button>
+                        <button onclick="downloadDhamma(${item.id})" class="bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> ဒေါင်းရန်
+                        </button>
+                        <button onclick="sendToMixer(${item.id})" class="bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-sky-400 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Remix
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Automatically fetch MP3 links from dhammadownload.com/audioinmyanmar.htm
+        async function fetchFromDhammaDownload() {
+            const btn = document.getElementById('btn-fetch-dd');
+            const loading = document.getElementById('library-loading');
+            if (btn) btn.disabled = true;
+            loading.classList.remove('hidden');
+
+            try {
+                const targetUrl = 'https://www.dhammadownload.com/audioinmyanmar.htm';
+                const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
+                const response = await fetch(proxyUrl);
+                if (!response.ok) throw new Error("Server ချိတ်ဆက်မှု မအောင်မြင်ပါ။");
+                const htmlText = await response.text();
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, 'text/html');
+                const links = doc.querySelectorAll('a[href]');
+                
+                const newItems = [];
+                const seenUrls = new Set();
+
+                links.forEach((a, idx) => {
+                    let href = a.getAttribute('href') || '';
+                    if (href.toLowerCase().endsWith('.mp3')) {
+                        if (!href.startsWith('http')) {
+                            href = 'https://www.dhammadownload.com/' + href.replace(/^\/+/, '');
+                        }
+                        if (seenUrls.has(href)) return;
+                        seenUrls.add(href);
+
+                        let title = (a.textContent || '').trim().replace(/\s+/g, ' ');
+                        if (!title) {
+                            const parts = href.split('/');
+                            title = decodeURIComponent(parts[parts.length - 1]).replace(/\.mp3$/i, '');
+                        }
+
+                        newItems.push({
+                            id: Date.now() + idx,
+                            title: title,
+                            sayadaw: "DhammaDownload.com",
+                            duration: "MP3",
+                            url: href,
+                            isRemote: true
+                        });
+                    }
+                });
+
+                if (newItems.length > 0) {
+                    dhammaList = newItems;
+                    renderDhammaList(dhammaList);
+                    showMessage(`DhammaDownload မှ တရားတော် MP3 ပေါင်း (${newItems.length}) ပုဒ်ကို အောင်မြင်စွာ ရယူပြီး အစဉ်လိုက် ပြသထားပါပြီ။`);
+                } else {
+                    renderDhammaList(dhammaList);
+                    showMessage("တိုက်ရိုက် MP3 လင့်ခ်များ ရှာမတွေ့ပါ။ 'MP3 အသစ်ထည့်ရန်' မှတဆင့် ကိုယ့်စက်ထဲက MP3 များကို ထည့်သုံးနိုင်ပါသည်။");
+                }
+            } catch (err) {
+                console.error(err);
+                renderDhammaList(dhammaList);
+                showMessage("DhammaDownload.com မှ တိုက်ရိုက်ဆွဲယူရာတွင် CORS အခက်အခဲရှိနိုင်ပါသည်။");
+            } finally {
+                if (btn) btn.disabled = false;
+                loading.classList.add('hidden');
+            }
+        }
+
+        function filterDhamma() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const searchInfo = document.getElementById('search-info');
+
+            if (!query) {
+                searchInfo.classList.add('hidden');
+                renderDhammaList(dhammaList);
+                return;
+            }
+
+            const filtered = dhammaList.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.sayadaw.toLowerCase().includes(query)
+            );
+            
+            searchInfo.classList.remove('hidden');
+            searchInfo.innerText = `"${query}" ပါဝင်သော တရားတော် (${filtered.length}) ပုဒ် တွေ့ရှိပါသည်။`;
+            renderDhammaList(filtered);
+        }
+
+        function handleAddLocalMp3(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            const cleanTitle = removeExtension(file.name);
+
+            const tempAudio = new Audio(objectUrl);
+            tempAudio.addEventListener('loadedmetadata', () => {
+                const newItem = {
+                    id: Date.now(),
+                    title: cleanTitle,
+                    sayadaw: "မိမိထည့်သွင်းထားသော ဖိုင်",
+                    duration: formatTime(tempAudio.duration),
+                    url: objectUrl,
+                    file: file,
+                    isRemote: false
+                };
+                dhammaList.unshift(newItem);
+                renderDhammaList(dhammaList);
+                showMessage(`"${cleanTitle}" အား စာရင်းထဲသို့ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။`);
+            });
+        }
+
+        function playDhamma(id) {
+            const item = dhammaList.find(d => d.id === id);
+            if (!item) return;
+
+            const bar = document.getElementById('audio-player-bar');
+            const player = document.getElementById('main-audio-player');
+            document.getElementById('player-title').innerText = item.title;
+            document.getElementById('player-artist').innerText = item.sayadaw;
+            
+            player.src = item.url;
+            player.play();
+            bar.classList.remove('hidden');
+        }
+
+        function downloadDhamma(id) {
+            const item = dhammaList.find(d => d.id === id);
+            if (!item) return;
+
+            const a = document.createElement('a');
+            a.href = item.url;
+            const filename = `${item.title}.mp3`;
+            a.download = filename;
+            a.target = "_blank";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            addDownloadedFile(item.title, 'mp3', item.url, filename);
+            showMessage(`"${filename}" အား ဒေါင်းလုဒ်များ (Downloads) စာရင်းထဲသို့ သိမ်းဆည်းပြီးပါပြီ။`);
+        }
+
+        function sendToMixer(id) {
+            const item = dhammaList.find(d => d.id === id);
+            if (!item) return;
+
+            setMixerAudio(item.url, item.title, item.duration);
+            switchTab('mixer');
+            showMessage(`"${item.title}" အား Remix (Mixer) သို့ ပို့ဆောင်ပြီးပါပြီ။ နောက်ခံ Video ရွေးချယ်ပေးပါ။`);
+        }
+
+        // --- TAB 2: Mixer Functions ---
+
+        function setMixerAudio(url, titleWithoutExt, durationText) {
+            selectedAudioUrl = url;
+            sourceAudio.src = url;
+            document.getElementById('mixer-audio-name').innerText = titleWithoutExt + ".mp3";
+            document.getElementById('mixer-audio-duration').innerText = durationText || "00:00";
+            document.getElementById('output-filename').value = titleWithoutExt;
+            document.getElementById('video-title-text').value = titleWithoutExt;
+            drawVideoFrame();
+
+            sourceAudio.onloadedmetadata = () => {
+                document.getElementById('mixer-audio-duration').innerText = formatTime(sourceAudio.duration);
+            };
+        }
+
+        function syncTitleFromFilename() {
+            const val = document.getElementById('output-filename').value;
+            document.getElementById('video-title-text').value = val;
+            drawVideoFrame();
+        }
+
+        function updateOverlayUI() {
+            document.getElementById('title-size-val').innerText = document.getElementById('title-size').value;
+            document.getElementById('title-x-val').innerText = document.getElementById('title-x').value;
+            document.getElementById('title-y-val').innerText = document.getElementById('title-y').value;
+            document.getElementById('subtitle-size-val').innerText = document.getElementById('subtitle-size').value;
+            document.getElementById('scroll-speed-val').innerText = document.getElementById('scroll-speed').value + '%';
+            document.getElementById('logo-size-val').innerText = document.getElementById('logo-size').value;
+            drawVideoFrame();
+        }
+
+        function addExtraTitle() {
+            const newId = Date.now();
+            extraTitles.push({
+                id: newId,
+                text: "ဆရာတော် / နေ့စွဲ ထည့်ရန်",
+                size: 26,
+                color: "#ffffff",
+                x: 50,
+                y: 20 + (extraTitles.length * 10) % 60
+            });
+            renderExtraTitlesUI();
+            drawVideoFrame();
+        }
+
+        function removeExtraTitle(id) {
+            extraTitles = extraTitles.filter(t => t.id !== id);
+            renderExtraTitlesUI();
+            drawVideoFrame();
+        }
+
+        function updateExtraTitle(id, field, value) {
+            const item = extraTitles.find(t => t.id === id);
+            if (!item) return;
+            if (field === 'size' || field === 'x' || field === 'y') {
+                item[field] = parseInt(value);
+                const valEl = document.getElementById(`et-${field}-val-${id}`);
+                if (valEl) valEl.innerText = value;
+            } else {
+                item[field] = value;
+            }
+            drawVideoFrame();
+        }
+
+        function renderExtraTitlesUI() {
+            const container = document.getElementById('extra-titles-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            extraTitles.forEach((t, idx) => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-900/60 border border-slate-700/80 rounded-lg p-2.5 space-y-2";
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-amber-400">Title အပို #${idx + 1}</span>
+                        <button type="button" onclick="removeExtraTitle(${t.id})" class="text-rose-400 hover:text-rose-300 text-[11px]">ဖျက်ရန်</button>
+                    </div>
+                    <input type="text" value="${t.text.replace(/"/g, '&quot;')}" oninput="updateExtraTitle(${t.id}, 'text', this.value)"
+                           placeholder="စာသားရိုက်ထည့်ပါ..." class="w-full bg-slate-950/60 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[10px] text-slate-400">အရွယ် (<span id="et-size-val-${t.id}">${t.size}</span>px)</label>
+                            <input type="range" min="14" max="60" value="${t.size}" oninput="updateExtraTitle(${t.id}, 'size', this.value)" class="w-full accent-amber-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400">အရောင်</label>
+                            <input type="color" value="${t.color}" oninput="updateExtraTitle(${t.id}, 'color', this.value)" class="w-full h-6 bg-slate-900 border border-slate-700 rounded cursor-pointer">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[10px] text-slate-400">X ဘယ်-ညာ (<span id="et-x-val-${t.id}">${t.x}</span>%)</label>
+                            <input type="range" min="5" max="95" value="${t.x}" oninput="updateExtraTitle(${t.id}, 'x', this.value)" class="w-full accent-amber-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400">Y အပေါ်-အောက် (<span id="et-y-val-${t.id}">${t.y}</span>%)</label>
+                            <input type="range" min="5" max="95" value="${t.y}" oninput="updateExtraTitle(${t.id}, 'y', this.value)" class="w-full accent-amber-500">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            logoImage = new Image();
+            logoImage.onload = () => {
+                isCustomLogo = true;
+                const statusEl = document.getElementById('logo-status-text');
+                if (statusEl) statusEl.innerText = `ရွေးချယ်ထားသော Logo: ${file.name} (${logoImage.naturalWidth}x${logoImage.naturalHeight})`;
+                drawVideoFrame();
+                showMessage("Logo ပုံကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။");
+            };
+            logoImage.src = url;
+        }
+
+        function clearLogo() {
+            logoImage = new Image();
+            isCustomLogo = false;
+            const input = document.getElementById('logo-upload-input');
+            if (input) input.value = '';
+            const statusEl = document.getElementById('logo-status-text');
+            if (statusEl) statusEl.innerText = "* ကိုယ်တိုင် Upload တင်ထားသော Logo ပုံကို ကြည်လင်စွာ ထည့်သွင်းပေးပါမည်။";
+            drawVideoFrame();
+            showMessage("Logo ပုံကို ဖယ်ရှားပြီးပါပြီ။");
+        }
+
+        function handleMixerAudioUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const cleanTitle = removeExtension(file.name);
+            setMixerAudio(url, cleanTitle, "Loading...");
+        }
+
+        function handleMixerVideoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            selectedVideoUrl = URL.createObjectURL(file);
+            sourceVideo.src = selectedVideoUrl;
+            sourceVideo.loop = true;
+            document.getElementById('mixer-video-name').innerText = file.name;
+
+            sourceVideo.onloadedmetadata = () => {
+                document.getElementById('mixer-video-duration').innerText = formatTime(sourceVideo.duration);
+                canvasPlaceholder.classList.add('hidden');
+                sourceVideo.currentTime = 0;
+                setTimeout(() => drawVideoFrame(), 200);
+            };
+        }
+
+        function drawVideoFrame() {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, mixCanvas.width, mixCanvas.height);
+
+            if (sourceVideo.src && sourceVideo.videoWidth > 0) {
+                const vRatio = sourceVideo.videoWidth / sourceVideo.videoHeight;
+                const cRatio = mixCanvas.width / mixCanvas.height;
+                let drawW, drawH, offsetX, offsetY;
+
+                if (vRatio > cRatio) {
+                    drawW = mixCanvas.width;
+                    drawH = mixCanvas.width / vRatio;
+                    offsetX = 0;
+                    offsetY = (mixCanvas.height - drawH) / 2;
+                } else {
+                    drawH = mixCanvas.height;
+                    drawW = mixCanvas.height * vRatio;
+                    offsetY = 0;
+                    offsetX = (mixCanvas.width - drawW) / 2;
+                }
+
+                if (!isNaN(drawW) && !isNaN(drawH)) {
+                    ctx.drawImage(sourceVideo, offsetX, offsetY, drawW, drawH);
+                }
+            }
+
+            // 2. Title Bar (with customizable X/Y position)
+            if (document.getElementById('show-title').checked) {
+                const titleText = document.getElementById('video-title-text').value || "";
+                if (titleText) {
+                    const titleSize = parseInt(document.getElementById('title-size').value) || 34;
+                    const titleColor = document.getElementById('title-color').value || "#fbbf24";
+                    const titleXPercent = parseInt(document.getElementById('title-x').value) || 50;
+                    const titleYPercent = parseInt(document.getElementById('title-y').value) || 8;
+                    const tx = (titleXPercent / 100) * mixCanvas.width;
+                    const ty = (titleYPercent / 100) * mixCanvas.height;
+
+                    ctx.font = `bold ${titleSize}px ${selectedFont}`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+
+                    const textWidth = ctx.measureText(titleText).width;
+                    const padX = 32;
+                    const barH = titleSize + 24;
+                    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+                    ctx.beginPath();
+                    ctx.roundRect(tx - textWidth / 2 - padX, ty - barH / 2, textWidth + padX * 2, barH, 16);
+                    ctx.fill();
+
+                    ctx.fillStyle = titleColor;
+                    ctx.fillText(titleText, tx, ty);
+                }
+            }
+
+            // 2.5 Extra Titles (with individual X/Y positions)
+            extraTitles.forEach(t => {
+                if (!t.text) return;
+                const tx = (t.x / 100) * mixCanvas.width;
+                const ty = (t.y / 100) * mixCanvas.height;
+                ctx.font = `bold ${t.size}px ${selectedFont}`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                const textWidth = ctx.measureText(t.text).width;
+                const padX = 24;
+                const barH = t.size + 18;
+                ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+                ctx.beginPath();
+                ctx.roundRect(tx - textWidth / 2 - padX, ty - barH / 2, textWidth + padX * 2, barH, 12);
+                ctx.fill();
+
+                ctx.fillStyle = t.color;
+                ctx.fillText(t.text, tx, ty);
+            });
+
+            // 3. Scrolling Subtitle Bar
+            if (document.getElementById('show-subtitle').checked) {
+                const subText = document.getElementById('video-subtitle-text').value || "";
+                if (subText) {
+                    const subSize = parseInt(document.getElementById('subtitle-size').value) || 26;
+                    const subColor = document.getElementById('subtitle-color').value || "#ffffff";
+                    const speedPercent = parseInt(document.getElementById('scroll-speed').value) || 0;
+                    const barHeight = subSize + 34;
+                    const barY = mixCanvas.height - barHeight;
+
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+                    ctx.fillRect(0, barY, mixCanvas.width, barHeight);
+                    ctx.fillStyle = "rgba(245, 158, 11, 0.6)";
+                    ctx.fillRect(0, barY, mixCanvas.width, 3);
+
+                    ctx.font = `bold ${subSize}px ${selectedFont}`;
+                    ctx.fillStyle = subColor;
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+
+                    const textWidth = ctx.measureText(subText).width;
+                    ctx.fillText(subText, scrollX, barY + barHeight / 2);
+
+                    if (isMixing && speedPercent > 0) {
+                        const pxPerFrame = (speedPercent / 100) * 6;
+                        scrollX -= pxPerFrame;
+                        if (scrollX < -textWidth) {
+                            scrollX = mixCanvas.width;
+                        }
+                    } else if (!isMixing) {
+                        scrollX = Math.max(40, (mixCanvas.width - textWidth) / 2);
+                    }
+                }
+            }
+        }
+
+        function renderLoop() {
+            if (!isMixing) return;
+            drawVideoFrame();
+
+            if (sourceAudio.duration > 0) {
+                const percent = Math.min(100, (sourceAudio.currentTime / sourceAudio.duration) * 100);
+                document.getElementById('mix-progress-bar').style.width = `${percent.toFixed(1)}%`;
+                document.getElementById('mix-percent-text').innerText = `${percent.toFixed(1)}% (${formatTime(sourceAudio.currentTime)} / ${formatTime(sourceAudio.duration)})`;
+            }
+
+            animationFrameId = requestAnimationFrame(renderLoop);
+        }
+
+        async function startMixing() {
+            if (!selectedAudioUrl) {
+                showMessage("ကျေးဇူးပြု၍ တရားတော် MP3 ဖိုင်ကို အရင်ရွေးချယ်ပါ။");
+                return;
+            }
+            if (!selectedVideoUrl) {
+                showMessage("ကျေးဇူးပြု၍ နောက်ခံ Video ဖိုင်ကို အရင် Upload လုပ်ပါ။");
+                return;
+            }
+
+            document.getElementById('btn-start-mix').classList.add('hidden');
+            document.getElementById('btn-stop-mix').classList.remove('hidden');
+            document.getElementById('mix-progress-container').classList.remove('hidden');
+            document.getElementById('download-result-container').classList.add('hidden');
+            document.getElementById('preview-badge').innerText = "ပေါင်းစပ်နေသည်...";
+            document.getElementById('preview-badge').className = "text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse";
+
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    audioSourceNode = audioContext.createMediaElementSource(sourceAudio);
+                    audioDestination = audioContext.createMediaStreamDestination();
+                    audioSourceNode.connect(audioDestination);
+                    audioSourceNode.connect(audioContext.destination);
+                }
+                if (audioContext.state === 'suspended') {
+                    await audioContext.resume();
+                }
+
+                const canvasStream = mixCanvas.captureStream(30);
+                const combinedStream = new MediaStream([
+                    ...canvasStream.getVideoTracks(),
+                    ...audioDestination.stream.getAudioTracks()
+                ]);
+
+                recordedChunks = [];
+                let mimeType = 'video/webm;codecs=vp9,opus';
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'video/webm';
+                }
+
+                mediaRecorder = new MediaRecorder(combinedStream, { mimeType });
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: mimeType });
+                    const url = URL.createObjectURL(blob);
+                    const downloadLink = document.getElementById('download-mixed-link');
+                    const finalName = (document.getElementById('output-filename').value.trim() || "dhamma_video");
+                    const filename = `${finalName}.webm`;
+                    
+                    downloadLink.href = url;
+                    downloadLink.download = filename;
+
+                    addDownloadedFile(finalName, 'video', url, filename);
+                    
+                    document.getElementById('download-result-container').classList.remove('hidden');
+                    document.getElementById('mix-status-text').innerText = "ပေါင်းစပ်မှု ပြီးဆုံးပါပြီ!";
+                    document.getElementById('preview-badge').innerText = "ပြီးဆုံးပါပြီ";
+                    document.getElementById('preview-badge').className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                    showMessage("Video နှင့် Audio ပေါင်းစပ်မှု ပြီးဆုံးပါပြီ။ Download ဆွဲနိုင်ပါပြီ။");
+                };
+
+                sourceVideo.currentTime = 0;
+                sourceAudio.currentTime = 0;
+                sourceVideo.loop = true;
+
+                await sourceVideo.play();
+                await sourceAudio.play();
+
+                isMixing = true;
+                mediaRecorder.start(1000);
+                renderLoop();
+
+                sourceAudio.onended = () => {
+                    if (isMixing) {
+                        stopMixing();
+                    }
+                };
+
+            } catch (err) {
+                console.error(err);
+                showMessage("Error ဖြစ်ပွားပါသည်: " + err.message);
+                stopMixing();
+            }
+        }
+
+        function stopMixing() {
+            isMixing = false;
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            
+            sourceVideo.pause();
+            sourceAudio.pause();
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+
+            document.getElementById('btn-start-mix').classList.remove('hidden');
+            document.getElementById('btn-stop-mix').classList.add('hidden');
+        }
+
+        // Auto-load DhammaDownload MP3 list when page opens
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchFromDhammaDownload();
+        });
+    </script>
+</body>
+</html>
